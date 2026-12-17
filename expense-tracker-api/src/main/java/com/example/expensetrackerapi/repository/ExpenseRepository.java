@@ -10,6 +10,7 @@ import org.springframework.stereotype.Repository;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public class ExpenseRepository {
@@ -22,7 +23,7 @@ public class ExpenseRepository {
             int id = r.getInt("id");
             String title = r.getString("title");
             BigDecimal price = r.getBigDecimal("price");
-            ExpenseCategory category = ExpenseCategory.fromDescription(r.getString("category"));
+            ExpenseCategory category = ExpenseCategory.valueOf(r.getString("category"));
             LocalDate date = r.getDate("date").toLocalDate();
             String description = r.getString("description");
 
@@ -33,13 +34,15 @@ public class ExpenseRepository {
     public void save(ExpenseCreateRequest req) {
         String sql = "INSERT INTO expenses (title, price, category, date, description) VALUES (?, ?, ?, ?, ?)";
 
-        jdbc.update(sql, req.title(), req.price(), req.category().getDescription(), req.date(), req.description());
+        jdbc.update(sql, req.title(), req.price(), req.category().name(), req.date(), req.description());
     }
 
-    public Expense get(int id) {
+    public Optional<Expense> get(int id) {
         String sql = "SELECT * FROM expenses WHERE id = ?";
 
-        return jdbc.query(sql, mapper, id).getFirst();
+        return jdbc.query(sql, mapper, id)
+                .stream()
+                .findFirst();
     }
 
     public List<Expense> getAll() {
@@ -53,7 +56,7 @@ public class ExpenseRepository {
                 "SET title = ?, price = ?, category = ?, date = ?, description = ? " +
                 "WHERE id = ?";
 
-        return jdbc.update(sql, req.title(), req.price(), req.category().getDescription(), req.date(), req.description(), id);
+        return jdbc.update(sql, req.title(), req.price(), req.category().name(), req.date(), req.description(), id);
     }
 
     public int delete(int id) {

@@ -47,10 +47,9 @@ public class ExpenseController {
     }
 
     @DeleteMapping("/expense/{id}")
-    public ResponseEntity<String> deleteExpenseById(@PathVariable int id) {
+    public ResponseEntity<Void> deleteExpenseById(@PathVariable int id) {
         service.deleteExpenseById(id);
 
-        return ResponseEntity.status(HttpStatus.NO_CONTENT)
-                .body("Успешное удаление");
+        return ResponseEntity.noContent().build();
     }
 }

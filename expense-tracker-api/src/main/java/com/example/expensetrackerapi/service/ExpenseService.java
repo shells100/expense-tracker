@@ -37,7 +37,7 @@ public class ExpenseService {
 
     public Expense getExpenseById(int id) {
         logger.info("Получение расхода по " + id);
-        return repository.get(id);
+        return repository.get(id).orElseThrow(() -> new ExpenseNotFoundException("Расход не найден"));
     }
 
     public List<Expense> getAllExpenses() {

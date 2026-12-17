@@ -20,15 +20,4 @@ public enum ExpenseCategory {
     public String getDescription() {
         return description;
     }
-
-    @JsonCreator
-    public static ExpenseCategory fromDescription(String str) {
-        for (ExpenseCategory e : values()) {
-            if (e.getDescription().equals(str)) {
-                return e;
-            }
-        }
-
-        return null;
-    }
 }
