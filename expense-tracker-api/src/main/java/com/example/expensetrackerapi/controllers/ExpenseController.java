@@ -2,11 +2,14 @@ package com.example.expensetrackerapi.controllers;
 
 import com.example.expensetrackerapi.model.Expense;
 import com.example.expensetrackerapi.model.ExpenseCreateRequest;
+import com.example.expensetrackerapi.model.ExpenseStatistics;
 import com.example.expensetrackerapi.service.ExpenseService;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -25,10 +28,30 @@ public class ExpenseController {
                 .body("Расход успешно создан");
     }
 
-    @GetMapping("/expense")
+    @GetMapping(path = "/expense", params = {"!category", "!from", "!to"})
     public ResponseEntity<List<Expense>> getAllExpenses() {
         return ResponseEntity.status(HttpStatus.OK)
                 .body(service.getAllExpenses());
+    }
+
+    @GetMapping("/expense")
+    public ResponseEntity<List<Expense>> getAllExpensesByFilter(@RequestParam(required = false) String category,
+                                                                @RequestParam(required = false)
+                                                                    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+                                                                @RequestParam(required = false)
+                                                                    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(service.getExpensesByFilter(category, from, to));
+    }
+
+    @GetMapping("/expense/statistics")
+    public ResponseEntity<ExpenseStatistics> getExpenseStatistics(@RequestParam(required = false) String category,
+                                                                  @RequestParam(required = false)
+                                                                @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+                                                                  @RequestParam(required = false)
+                                                                @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(service.getExpenseStatistics(category, from, to));
     }
 
     @GetMapping("/expense/{id}")

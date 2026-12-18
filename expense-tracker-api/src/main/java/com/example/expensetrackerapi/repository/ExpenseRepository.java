@@ -3,12 +3,15 @@ package com.example.expensetrackerapi.repository;
 import com.example.expensetrackerapi.model.Expense;
 import com.example.expensetrackerapi.model.ExpenseCategory;
 import com.example.expensetrackerapi.model.ExpenseCreateRequest;
+import com.example.expensetrackerapi.model.ExpenseStatistics;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
@@ -38,7 +41,7 @@ public class ExpenseRepository {
     }
 
     public Optional<Expense> get(int id) {
-        String sql = "SELECT * FROM expenses WHERE id = ?";
+        String sql = "SELECT * FROM expenses WHERE id = ? ORDER BY date DESC";
 
         return jdbc.query(sql, mapper, id)
                 .stream()
@@ -46,9 +49,46 @@ public class ExpenseRepository {
     }
 
     public List<Expense> getAll() {
-        String sql = "SELECT * FROM expenses";
+        String sql = "SELECT * FROM expenses ORDER BY date DESC";
 
         return jdbc.query(sql, mapper);
+    }
+
+    public List<Expense> getByFilter(String category, LocalDate from, LocalDate to) {
+        StringBuilder sql = new StringBuilder("SELECT * FROM expenses WHERE 1 = 1");
+        List<Object> params = new ArrayList<>();
+
+        if (category != null) {
+            sql.append(" AND category = ?");
+            params.add(category);
+        }
+
+        if (from != null) {
+            sql.append(" AND date >= ?");
+            params.add(from);
+        }
+
+        if (to != null) {
+            sql.append(" AND date <= ?");
+            params.add(to);
+        }
+
+        sql.append(" ORDER BY date DESC");
+        return jdbc.query(sql.toString(), mapper, params.toArray());
+    }
+
+    public ExpenseStatistics getStatistic(String category, LocalDate from, LocalDate to) {
+        List<Expense> list = getByFilter(category, from, to);
+        BigDecimal total = BigDecimal.ZERO;
+        long count = 0;
+
+        for (Expense e : list) {
+            total = total.add(e.getPrice());
+            count++;
+        }
+        BigDecimal average = total.divide(new BigDecimal(count));
+
+        return new ExpenseStatistics(total, count, average);
     }
 
     public int update(int id, ExpenseCreateRequest req) {

@@ -5,6 +5,7 @@ import com.example.expensetrackerapi.exception.InvalidDateException;
 import com.example.expensetrackerapi.exception.InvalidPriceException;
 import com.example.expensetrackerapi.model.Expense;
 import com.example.expensetrackerapi.model.ExpenseCreateRequest;
+import com.example.expensetrackerapi.model.ExpenseStatistics;
 import com.example.expensetrackerapi.repository.ExpenseRepository;
 import org.springframework.stereotype.Service;
 
@@ -45,7 +46,19 @@ public class ExpenseService {
         return repository.getAll();
     }
 
+    public ExpenseStatistics getExpenseStatistics(String category, LocalDate from, LocalDate to) {
+        return repository.getStatistic(category, from, to);
+    }
+
     public void updateExpenseById(int id, ExpenseCreateRequest req) {
+        if (req.price().compareTo(BigDecimal.ZERO) <= 0) {
+            logger.warning("ОШИБКА ПРИ ДОБАВЛЕНИИ РАСХОДА");
+            throw new InvalidPriceException("Цена меньше или равна нулю");
+        } else if (req.date().isAfter(LocalDate.now())) {
+            logger.warning("ОШИБКА ПРИ ДОБАВЛЕНИИ РАСХОДА");
+            throw new InvalidDateException("Дата позднее текущей");
+        }
+
         int i = repository.update(id, req);
 
         if (i == 0) {
@@ -65,5 +78,9 @@ public class ExpenseService {
         }
 
         logger.info("Запись " + id + " удалена");
+    }
+
+    public List<Expense> getExpensesByFilter(String category, LocalDate from, LocalDate to) {
+        return repository.getByFilter(category, from, to);
     }
 }
