@@ -41,11 +41,6 @@ public class ExpenseService {
         return repository.get(id).orElseThrow(() -> new ExpenseNotFoundException("Расход не найден"));
     }
 
-    public List<Expense> getAllExpenses() {
-        logger.info("Получение всех расходов");
-        return repository.getAll();
-    }
-
     public ExpenseStatistics getExpenseStatistics(String category, LocalDate from, LocalDate to) {
         return repository.getStatistic(category, from, to);
     }

@@ -28,12 +28,6 @@ public class ExpenseController {
                 .body("Расход успешно создан");
     }
 
-    @GetMapping(path = "/expense", params = {"!category", "!from", "!to"})
-    public ResponseEntity<List<Expense>> getAllExpenses() {
-        return ResponseEntity.status(HttpStatus.OK)
-                .body(service.getAllExpenses());
-    }
-
     @GetMapping("/expense")
     public ResponseEntity<List<Expense>> getAllExpensesByFilter(@RequestParam(required = false) String category,
                                                                 @RequestParam(required = false)

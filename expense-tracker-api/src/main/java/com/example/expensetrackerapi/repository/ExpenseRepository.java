@@ -9,6 +9,7 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -41,17 +42,11 @@ public class ExpenseRepository {
     }
 
     public Optional<Expense> get(int id) {
-        String sql = "SELECT * FROM expenses WHERE id = ? ORDER BY date DESC";
+        String sql = "SELECT * FROM expenses WHERE id = ?";
 
         return jdbc.query(sql, mapper, id)
                 .stream()
                 .findFirst();
-    }
-
-    public List<Expense> getAll() {
-        String sql = "SELECT * FROM expenses ORDER BY date DESC";
-
-        return jdbc.query(sql, mapper);
     }
 
     public List<Expense> getByFilter(String category, LocalDate from, LocalDate to) {
@@ -86,7 +81,14 @@ public class ExpenseRepository {
             total = total.add(e.getPrice());
             count++;
         }
-        BigDecimal average = total.divide(new BigDecimal(count));
+
+        BigDecimal average = BigDecimal.ZERO;
+
+        if (count != 0) {
+            average = total.divide(new BigDecimal(count),
+                    2,
+                    RoundingMode.HALF_UP);
+        }
 
         return new ExpenseStatistics(total, count, average);
     }
